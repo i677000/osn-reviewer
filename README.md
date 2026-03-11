@@ -95,6 +95,83 @@ The tool will:
 
 ---
 
+## Development Workflow
+
+This tool is designed for AI-assisted development where a coding agent (for example Codex) implements tasks defined in planning documents.
+
+Typical workflow:
+
+1. Define a milestone and tasks in a document  
+   Example:
+
+```
+docs/dig_m_4_execupion_plan.md
+```
+
+Each task describes the expected behavior and constraints for implementation.
+
+2. Ask the coding agent to implement a task
+
+Example prompt to the coding agent:
+
+```
+Read docs/dig_m_4_execupion_plan.md and implement task "M4 Stage 4 – Dashboard Page".
+```
+
+The agent modifies the codebase.
+
+3. Run the reviewer
+
+```
+review docs/dig_m_4_execupion_plan.md "M4 Stage 4 – Dashboard Page"
+```
+
+The reviewer will:
+
+- read the task description
+- read the current git diff
+- analyze whether the changes match the task
+- detect implementation issues
+
+4. The tool outputs a structured BUG_REPORT
+
+Example:
+
+```
+BUG_REPORT
+
+BUG 1
+File: frontend/dashboard.ts
+Description: Dashboard route was added but authentication middleware was not applied.
+
+Why it is a problem:
+Unauthenticated users may access the dashboard.
+
+Suggested fix:
+Add existing FastAPI auth middleware to the dashboard route.
+```
+
+5. Feed the BUG_REPORT back to the coding agent
+
+Example prompt:
+
+```
+Fix the following issues:
+
+<BUG_REPORT>
+```
+
+The agent then fixes the problems.
+
+This creates a development loop:
+
+Agent writes code → Reviewer analyzes diff → Agent fixes issues
+
+The goal is to reduce manual code review effort when using AI coding agents.
+
+---
+
+
 ## Project structure
 
 ```
